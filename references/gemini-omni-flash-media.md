@@ -1,155 +1,44 @@
-# Gemini Omni Flash — привязка медиа: кадры, референсы, теги
+# Gemini Omni 1.2 Flash — роли изображений и видео
 
-Companion к `gemini-omni-flash.md`. Как объяснить Omni, для чего служит каждое загруженное изображение или видео. Ошибка здесь — самая частая причина жалоб «он проигнорировал мой референс» и «он взял фото персонажа как первый кадр».
+Сверено 14 декабря 2026 с [инструкцией Google по режимам](https://ai.google.dev/gemini-api/docs/omni#tasks-parameter) и [лимитами медиа](https://ai.google.dev/gemini-api/docs/omni#limitations).
 
-## 1. Два механизма
+## 1. Миграция материалов
 
-**Позиционный** — порядок частей в `input`. Два изображения плюс описание перехода = интерполяция первый→последний кадр. Два изображения плюс описание сцены = референсы субъектов. Модель выводит сама.
+Google пометил старые управляющие теги как устаревшие. Для прямого Gemini API убери из копии прежнего промпта `<FIRST_FRAME>`, `<LAST_FRAME>`, `<IMAGE_REF_N>`, `<VIDEO_REF_N>`, блоки `[# Sources ...]`, `[# References ...]` и технические ссылки вида `@Image1`. Перенеси их смысл в обычные предложения. Исходную версию проекта сохрани для сверки.
 
-**Теговый** — явные метки внутри строки промпта. Используй их всегда, когда медиа больше двух единиц или когда роли не очевидны из предложения.
+1. До сборки запроса выпиши в порядке загрузки имена, версии и роль каждого файла. Отдельно пометь, какие свойства использовать запрещено.
+2. Сохрани тот же порядок в массиве `input`. Опиши назначение словами через `the first image`, `the second image`, `the reference video`. При смешанных типах добавь короткий визуальный признак.
+3. Проверь, что номера обозначают верные материалы после замены, удаления или перестановки. Вынеси служебные имена пользователя за пределы промпта. В другой среде отдельно проверь поддержку ссылок на узлы.
 
-**Связь с правилом `@Тег` навыка:** внутри промпта Omni понимает только официальные метки ниже. Теги пользователя (`@Шот с норм лицом`) перечисляй в сопроводительном списке ролей **вне промпта**, сопоставляя их меткам. Это то же исключение, что действует для Ref2VA в MiniMax H3.
+## 2. Матрица совместимости
 
-## 2. Простые теги — рекомендованная Google форма
-
-| Тег | Значение | Пример |
+| Задача | Изображения | Видеовход |
 |---|---|---|
-| `<FIRST_FRAME>` | это изображение — стартовый кадр | `<FIRST_FRAME> a woman is walking` |
-| `<LAST_FRAME>` | это изображение — финальный кадр перехода. **Обязательно вместе с `<FIRST_FRAME>`** | `<FIRST_FRAME> <LAST_FRAME> a woman is walking` |
-| `<IMAGE_REF_N>` | это изображение — референс, **N считается с 0** | `in the style of <IMAGE_REF_0> a woman <IMAGE_REF_1> is walking` |
-| `<VIDEO_REF_N>` | это видео — референс персонажа/объекта, **N считается с 0** | `the person in <VIDEO_REF_0> is playing the violin` |
+| Генерация 3–10 с | до 6 референсов | до 3 видеореференсов по ≤3 с |
+| Генерация 11–15 с | до 6 референсов | 1 видеореференс ≤3 с |
+| Первый и последний кадры | 2 опорных изображения, результат 3–10 с | не требуется |
+| Правка | референсные изображения допустимы | исходник до 15 с. Дополнительные видеореференсы запрещены |
+| Продолжение по промпту | референсные изображения допустимы | исходный клип или ID хода. Дополнительные видеореференсы запрещены |
 
-Пример Google на шесть референсов, теги плюс таймкоды:
+Референсное видео задаёт визуальное сходство. Звук игнорируется. Не поручай модели сопоставлять сюжеты нескольких клипов. Для переноса блокинга словами задай направление движения и точку остановки. Проверь их после генерации.
 
-```text
-[0-3s] A studio fashion sequence. Starting with woman <IMAGE_REF_0>, she is holding <IMAGE_REF_1>
-[3-6s] Then we see the man <IMAGE_REF_2> holding <IMAGE_REF_3>
-[6-10s] And finally another woman <IMAGE_REF_4> who is holding <IMAGE_REF_5> while walking.
-```
+## 3. Формулировки по режимам
 
-Проверенная в cookbook привязка «персонаж↔аксессуар», которая, по отчёту, связала каждую пару правильно **без смешения личностей**:
+**Первый кадр.** `Start with the uploaded image as the opening frame. The curtain lifts slowly, revealing the moon. Keep the camera fixed.`
 
-```text
-In a single unbroken scene around a twilight campfire in a forest:
-<IMAGE_REF_0> is wearing <IMAGE_REF_5>,
-<IMAGE_REF_2> is wearing <IMAGE_REF_3>,
-and <IMAGE_REF_4> is wearing <IMAGE_REF_1>.
-They smile happily together as embers float into the evening sky.
-```
+**Интерполяция.** `Begin on the first image and finish on the second image. In one continuous shot, orbit the fountain clockwise as the light fades.` Сверь композицию и направление движения на обоих концах. Для петли задай один и тот же кадр дважды, проверь скорость на стыке.
 
-## 3. Правило нумерации, которого нет в прозе Google
+**Роли двух референсов.** `Use the first portrait for the courier’s face and hair. Use the second image only for the blue coat, including the silver clasp. She walks across a quiet station at dawn.` Камера свободна выбрать новый начальный кадр.
 
-Из собственного `generate_video.py` Google:
+**Референс движения.** `Use the short video for the dancer’s turn and timing. Use the portrait for her appearance. Keep the stage empty. One continuous wide shot, soft footfalls only.`
 
-```python
-img_start_num = (2 if last_frame and last_frame != first_frame else 1) if first_frame else 0
-ref_parts.append(f"<IMAGE_REF_{idx}>@Image{img_start_num + idx + 1}")
-```
+**Раскадровка.** `Follow the storyboard in reading order, left to right, top to bottom. Show the full animated scene. No panels, captions or page borders. Keep the same scarf and lighting throughout.` Укажи фактическое направление чтения и распределение действий по секундам. Для точной монтажной последовательности подготовь отдельные шоты.
 
-- `<IMAGE_REF_N>` считается **с 0 и только по референсным изображениям**.
-- `@ImageN` считается **с 1 и по всем изображениям в массиве `input`, включая кадры-якоря**.
+## 4. Постоянство персонажа
 
-То есть при наличии первого и последнего кадра `<IMAGE_REF_0>` соответствует `@Image3`. Если пишешь объявления `@ImageN` вручную — не забудь посчитать кадры.
+Для новой сцены передавай утверждённый портрет и актуальный костюм. Выдели постоянные признаки лица отдельно от меняющейся одежды. Внутри сцены сохраняй положение реквизита, направление взгляда и свет. Для локальной правки используй `previous_interaction_id` принятого хода и меняй по одному свойству.
 
-Порядок частей, который всегда отправляет скрипт Google: первый кадр → последний кадр → референсные изображения → исходное/расширяемое видео → референсные видео → **текст последним**. Когда тегов в промпте нет, скрипт подставляет их сам: расширение получает `[# Sources <VIDEO_0>@Video1]`, first+last получает `<FIRST_FRAME> <LAST_FRAME> `, только first — `<FIRST_FRAME> `.
-
-## 4. Синтаксис явного объявления
-
-Для сложных случаев с несколькими ролями. **Объявляй в начале промпта.**
-
-```text
-[# Sources <FIRST_FRAME>@Image1]                              первое изображение = стартовый кадр
-[# Sources <FIRST_FRAME>@Image1 <LAST_FRAME>@Image2]          первое = старт, второе = финал
-[# Sources <FIRST_FRAME>@Image1 <LAST_FRAME>@Image1]          одно изображение с обеих сторон → ЗАЦИКЛЕННОЕ ВИДЕО
-[# Sources <FIRST_FRAME>@Image1] [# References <IMAGE_REF_0>@Image2]
-[# Sources <VIDEO_0>@Video1]                                  основное исходное видео для правки
-[# Sources <PREVIOUS_VIDEO>@Video1]                           видео предыдущего хода, для расширения
-[# References <IMAGE_REF_0>@Image1]
-[# References <IMAGE_REF_1>@Image2]
-[# References <IMAGE_REF_0>@Image1 <IMAGE_REF_1>@Image2]
-[# References <VIDEO_REF_0>@Video1]
-[# References <IMAGE_REF_0>@Image1 <VIDEO_REF_0>@Video1]
-```
-
-Затем усиль естественным языком **в конце** промпта:
-
-- стартовый кадр → `Use this image as the starting frame.`
-- зацикливание → `Use this image as the first frame and the last frame.`
-- референсные изображения → `Use the given image(s) as references for video generation. The images should not be used as literal initial frames.`
-- референсные видео → `Use the given video(s) as references. Do not use them as a source for video editing.`
-
-Два разобранных примера Google:
-
-```text
-[# Sources <FIRST_FRAME>@Image1] [# References <IMAGE_REF_0>@Image2] a woman <IMAGE_REF_0> is walking. Use Image1 as the starting frame. Use Image2 as a reference for the video generation.
-```
-
-```text
-[# References <IMAGE_REF_0>@Image1 <VIDEO_REF_0>@Video1] The woman in <VIDEO_REF_0> is playing the violin shown in <IMAGE_REF_0>. Use Video1 as a character reference and Image1 as an object reference.
-```
-
-## 5. Референс ≠ первый кадр
-
-Самое непонимаемое поведение модели. Cookbook Google дословно:
-
-> *«In Reference-to-Video workflows, the provided image is **not** used as the literal starting frame. Instead, the model extracts the subject, character identity, or artistic composition and embeds it into a completely different environment or camera perspective.»*
-
-Инструментированный тест подтверждает: референсный кадр плюс запрос орбиты дал того же субъекта и тот же верстак, но сдвинутую камеру и исчезнувшее окно. **`<IMAGE_REF_N>` задаёт личность и стиль, но не фиксирует пиксели.** Нужен буквальный стартовый кадр — только `<FIRST_FRAME>`.
-
-## 6. Интерполяция первого и последнего кадра
-
-```python
-interaction = client.interactions.create(
-    model="gemini-omni-1.1-flash",
-    input=[
-        {"type": "image", "data": first_frame_b64, "mime_type": "image/jpeg"},
-        {"type": "image", "data": last_frame_b64,  "mime_type": "image/jpeg"},
-        {"type": "text",  "text": "A smooth cinematic transition from a lush green forest at sunrise to a snowy forest under a starry night sky."}
-    ],
-)
-```
-
-По release notes интерполяция использует задачу `image_to_video` и **до 2 изображений**.
-
-Как это писать, по DeepMind: *«Clearly define what is in your initial frame, specify the exact camera movement or transition path that takes place in between, and state precisely what the final frame should reveal.»* Их пример:
-
-```text
-A close-up low-angle shot of a stylish drummer in a beige suit playing a red drum kit in a grand hall transitions as the camera whip-pans to the side, revealing an older saxophonist playing alongside a ballet dancer spinning in a white outfit under soft purple stage lights. One continuous shot, no jump cuts.
-```
-
-Обрати внимание на continuity lock в конце — Google добавляет его почти к каждому опубликованному примеру со сложным движением. Копируй эту привычку.
-
-Одно изображение в обеих ролях → **зацикленный** клип.
-
-## 7. Референсные видео
-
-- Идеально ~**3 секунды** каждое, до **3 клипов**. Гайд Google говорит «maximum», собственный скилл Google говорит *«though longer videos are fine»* и *«though more can also be used»* и никогда не блокирует. Считай 3×3 с надёжным диапазоном; на Vertex 3 видео — жёсткая спецификация.
-- **Звук в референсном видео игнорируется.**
-- **Ссылаться и рассуждать сразу по нескольким видео не поддерживается** — Google предупреждает, что это *«may result in degraded model performance or unexpected outputs»*. Допуск на 3 клипа — про внешность, а не про кросс-видео рассуждение.
-- Референсные видео лучше всего работают именно с внешностью (likeness).
-
-Пример Google с тремя референсными видео и тремя изображениями персонажей:
-
-```text
-Use the three uploaded videos of dancers and replace them with the provided characters. Have them perform their individual dances from the reference videos, all together in the large, open space from the provided image.
-```
-```text
-The dog character dog.png should do the classical dance from dance3.mp4. The octopus octo.png should do the hip hop dance from dance1.mp4, and the bear bear.png should do the breakdance from dance2.mp4. The final result should be one continuous shot with no scene cuts.
-```
-
-## 8. Сколько референсных изображений — честно не разрешено
-
-Четыре цифры, ни одна не авторитетна для Gemini API: проза cookbook говорит до 5; собственный пример гайда Omni использует 6; model card Vertex — максимум 10 на промпт; один хост — 7. `generate_video.py` Google **не проверяет количество изображений вообще**. Совет практиков — держаться **2–3**, чтобы личности не усреднялись.
-
-Не называй пользователю жёсткий лимит. Говори: 6 продемонстрировано самим Google, больше ~3 начинает смешивать.
-
-## 9. Консистентность персонажа — три маршрута
-
-1. **Внутри одного клипа** — привязка `<IMAGE_REF_N>` / `<VIDEO_REF_N>`, как в примере с костром.
-2. **Между ходами** — `previous_interaction_id`. Google: *«The model maintains full state context, applying targeted modifications while preserving visual continuity.»* Работает и **между моделями**: `id` интеракции изображения Nano Banana можно передать прямо в Omni как `previous_interaction_id`, без извлечения байтов.
-3. **В Flow** — именованные персонажи: `@` плюс имя в поле промпта, `@me` для собственного аватара. Пример: `@CaptainZoro walking through a futuristic city.` Рекомендации Flow: *«provide subject or product references on a plain or segmented background»* и *«Your text prompt should complement, not contradict, your visual inputs.»*
-
-Полевые identity lock, которые по отчётам практиков работают:
+Варианты фраз для случая, когда бриф действительно фиксирует все эти детали:
 
 ```text
 Use the uploaded image as the character identity reference. Preserve the face, hairstyle, glasses, clothing, body proportions.
@@ -158,29 +47,4 @@ Keep the same character identity in every shot. Keep the same clothing color, ha
 
 и на ходе правки: `Do not change the character's face, outfit, or lighting.`
 
-Дрейф ожидаем примерно после четырёх шотов; давай референс на каждый шот.
-
-## 10. Сторибординг как референс
-
-Отдельный механизм из гайда DeepMind — подать изображение раскадровки:
-
-```text
-Show me in this story. Follow the story exactly in order starting top left. Entire story in 10 seconds. Cinematic
-```
-
-Связка с навыком: если раскадровка идёт в видеогенератор, действует общее правило `storyboard-to-video.md` — готовь отдельно `review board` и `clean generation pack`. Стрелки, подписи и рамки, уже нарисованные на борде, negative prompt не уберёт, а у Omni негативного поля вообще нет.
-
-## 11. Перенос стиля с референсного видео
-
-```text
-Create a four-part stylistic progression of the video reference that begins with a vibrant colored crayon aesthetic, featuring rich, waxy, textured strokes and playful, hand-drawn character designs against a backdrop of heavily granulated paper. Transition seamlessly into a graphite pencil sketch on textured paper, utilizing cross-hatching, varying line weights, and a 12fps "line boiling" effect to emphasize a hand-drawn feel. Next, morph into a hyper-realistic 3D translucent glass style, characterized by complex light refractions, caustic patterns, and soft internal glows within a minimalist studio setting. Conclude the sequence with a tactile risograph print look, applying a limited three-color palette, grainy halftone textures, and intentional registration overlays for a retro, mechanical finish.
-```
-
-Простой перенос стиля DeepMind формулирует одной строкой: попроси применить новый стиль — anime, claymation, watercolour — сохранив исходное движение и детали.
-
-## 12. Запрещённое медиа
-
-- Загрузка и редактирование изображений с **определёнными узнаваемыми людьми** — блок глобально.
-- Загрузка и редактирование изображений с **несовершеннолетними** — блок в EEA, Швейцарии и Великобритании.
-- **Видео с YouTube** как источник — не поддерживается.
-- **Аудиореференсы** — в API не поддерживаются (существуют только в Flow и приложении Gemini).
+Для намеренной смены костюма убери ограничение на одежду, сохрани форму лица, волосы и выбранную версию персонажа. При конфликте между портретом и позой в раскадровке явно раздели роли этих файлов. Повторно проверь первый, средний и последний кадры.

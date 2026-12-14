@@ -1,28 +1,18 @@
-# Gemini Omni Flash — звук, диалог, музыка
+# Gemini Omni 1.2 Flash — звук, диалог и музыка
 
-Companion к `gemini-omni-flash.md`. Omni генерирует картинку и звук в **одном проходе**. Звук — не постобработка и не параметр, а проза внутри единственной строки промпта.
+Проверено 14 декабря 2026 по [инструкции по звуку](https://ai.google.dev/gemini-api/docs/omni#prompting-audio), [ограничениям](https://ai.google.dev/gemini-api/docs/omni#limitations) и [примерам Google](https://github.com/google-gemini/gemini-skills/blob/main/skills/gemini-omni-flash-api/SKILL.md).
 
-## 1. Аудио-поверхности в API нет вообще
+## 1. Прямой Gemini API
 
-- **Нет** флага `generate_audio` / `generateAudio`. У Veo он есть; у Omni нет.
-- **Нет** параметра аудиодорожки, нет отдельного поля аудиопромпта, нет ID голоса, нет mute, нет режима немого рендера.
-- Единственные поля `response_format` — `type`, `aspect_ratio`, `resolution`, `duration`, `delivery` (+ `gcs_uri` на Vertex).
-- Каждый клип возвращается со звуковой дорожкой, спрашивал ты её или нет.
-- **Вход аудио в API не поддерживается.** Нельзя подать закадровый голос и попросить Omni подогнать видео под него. Гайды, утверждающие обратное, ошибаются — это самая громкая жалоба практиков на модель. Вход аудио существует только в Flow и приложении Gemini.
-- **Редактирование голоса не поддерживается.** Model card прямо говорит, что возможность есть и намеренно придержана: *«As part of editing videos, Gemini Omni Flash is capable of changing people's speech. For now, we are restricting this capability.»*
+Видео генерируется с нативным звуком. Задавай речь, шумы и музыку в тексте промпта. Отдельные аудиофайлы и аудиореференсы не поддерживаются. Звук видеореференса игнорируется. В правке видео-источника существующая дорожка может сохраниться с изменениями. Редактирование голоса не поддерживается.
 
-## 2. Официальное руководство Google по звуку — целиком
+## 2. Что описать
 
-> By default the model will try to generate an appropriate audio track for a video. This might not always be what you want. You can use your prompt to describe the type of audio you want. This is especially important if you want music in your video:
-> - `Include calm background music`
-> - `The video has a high energy techno beat`
-> - `The audio is a low tinny radio broadcast in the background, playing a song`
+Укажи источник звука, расстояние, момент появления, динамику и приоритет относительно речи. Если звук нейтрален, достаточно одного предложения. Для гарантированно немого файла удали дорожку из финальной копии и проверь результат.
 
-Это вся официальная аудио-секция. Всё ниже — примеры Google плюс разобранная практика.
+## 3. Как отделить звук
 
-## 3. Единственная метка, которую использует Google
-
-`Sound design:` — из собственного примера односценного промпта:
+`Sound design:` — необязательная фраза в тексте.
 
 ```text
 …Sunbeams illuminate dust motes in the air. Sound design: Gentle breeze, distant bird chirps. No dialogue.
@@ -46,9 +36,7 @@ Don't add text.
 
 Полный пример из cookbook: `A peaceful campfire glowing softly in a misty forest at dusk. No dialogue or voiceover. No text overlay on screen.`
 
-**Полная тишина недостижима.** `No music, no dialogue` плюс упоминание только room tone даёт чистую подложку, но не тишину.
-
-Правило Vertex-гайда «никогда не пиши no/don't» здесь **не применяй** — оно про заполнение поля `negativePrompt` у Veo, которого у Omni нет. Четыре независимые площадки Google используют для Omni прямое отрицание, включая исполняемый код скилла.
+**Промпт не гарантирует полную тишину.** `No music, no dialogue` плюс упоминание только room tone даёт чистую подложку, но не тишину.
 
 ## 5. Диалог
 
@@ -135,33 +123,24 @@ Coordinate the video cuts to occur on beat drops.
 
 Поведение по умолчанию, если о звуке не сказано ничего: ambience комнаты + недиегетическая музыка под кинематографичными кадрами + отсутствие диалога.
 
-## 8. Редактирование видео, у которого уже есть звук — механика, которой нет в прозе
+## 8. Замена звуковой среды
 
-Самый практически важный аудиофакт, и **промптом он не достигается**.
-
-Из исполняемого скилла Google, дословно:
-
-> **Keep original audio**: By default, Gemini Omni Flash preserves the existing audio layer (though it may modify or adapt it slightly during generation).
-> **Regenerate all audio from scratch**: If you want Gemini Omni Flash to re-create a brand-new audio layer tailored to the new visual style or prompt, you **must** upload the video with its audio stream stripped out. **If any audio stream is present, Gemini Omni Flash will attempt to preserve/modify it instead of starting from scratch.**
-
-Итого: чтобы получить свежий звук на правке, вырежи аудиодорожку **до загрузки**.
+Для полного пересоздания звука подготовь отдельную копию видео без аудиопотока. Не перезаписывай оригинал. Загрузи копию и опиши требуемое звучание.
 
 ```bash
-ffmpeg -i original.mp4 -an -c:v copy silent.mp4
+ffmpeg -n -i original.mp4 -an -c:v copy silent.mp4
 ```
 
-Google поставляет это как `prep_video.py --strip-audio` / `generate_video.py --strip-audio`. **Никакая формулировка промпта этого не заменяет** — ни «ignore the original music», ни «remove the soundtrack», ни негативы: пайплайн просто протаскивает входной поток дальше.
+Если дорожку нужно сохранить точно, отложи её для последующего монтажа. Проверь длительность, начало речи и расхождение по кадрам.
 
-## 9. Идентичность голоса — только Flow
+## 9. Речь в продолжении
 
-В API нет. В Flow: модель → Omni Flash → Video → Ingredients → **Add Voices**; ссылка в промпте как `@Voice: Andrew`. Кастомный голос собирается из базового голоса, имени и описания «Voice Performance» («Make the voice sound slightly raspy with a New York accent»), с опциональным 8-секундным превью по «Sample Dialogue». Ограничение: голосовые референсы работают только на генерациях с ingredients, всё остальное вернёт ошибку.
+Для загруженного фрагмента с говорящим человеком недоступна генерация дополнительного диалога при продолжении. Возможен фрагмент без новой речи. Для ранее сгенерированного видео Omni поддерживает продолжение с речью через `previous_interaction_id`. Детали — [правка и продолжение](gemini-omni-flash-edit-extend.md).
 
-## 10. Язык
+## 10. Язык и голос
 
-*«English (EN) is fully supported, but other languages have not been evaluated, so they may work but results can vary.»*
+Сохраняй утверждённые реплики без перевода и в кавычках. Проверь произношение имён, язык и синхронизацию. Идентификаторы голоса из сторонней среды не переноси в Gemini API. Если требуется заранее выбранный голос, подготовь отдельную дорожку с помощью `zauran-voice-director`.
 
-Промпты пиши по-английски, даже когда пользователь пишет по-русски. Неанглийские реплики — в кавычки, и предупреди о разбросе.
+## 11. Сведение
 
-## 11. Известный дефект звука
-
-Инструментированный тест намерил **разброс громкости 26 dB** между генерациями — диалог около −18.2 dBFS против ambience в среднем −44.3 dBFS. Независимый бенчмарк отдельно отметил, что звук Omni приходит очень тихим. **Нормализуй каждый клип в посте, закладывай этот шаг в пайплайн и в оценку сроков.**
+Сравни несколько клипов на слух и по измерителю уровня. Обработай скачки громкости, проверь фон и пики на стыках. Не принимай отдельные замеры ранних версий за спецификацию модели.

@@ -1,33 +1,10 @@
-# Gemini Omni Flash — редактирование и расширение
+# Gemini Omni 1.2 Flash — правка и продолжение
 
-Companion к `gemini-omni-flash.md`. Отличительная сила Omni — разговорное редактирование. Правила промптинга здесь **инвертируются** относительно генерации: коротко лучше, чем подробно.
+Сверено 14 декабря 2026 с [предписаниями Google](https://ai.google.dev/gemini-api/docs/omni#extension-constraints). Режим правки изменяет существующий фрагмент. Продолжение достраивает его конец.
 
-## 1. Редактирование — правила Google дословно
+## 1. Локальная правка
 
-> Simple prompts work best for video editing. Overly descriptive prompts can lead to unintended changes.
-
-Собственные примеры правок Google — обрати внимание, насколько они короткие:
-
-```text
-Make this video anime
-Put a fashionable hat on this person
-Change the lighting to be more dramatic
-Change the text on the sign to say "Omni Flash"
-```
-
-> When editing a specific aspect of the video, include **"Keep everything else the same"** to maintain visual consistency.
-
-Пары avoid/simplify от Google:
-
-| Avoid | Simplify to |
-|---|---|
-| `In the video of the man sitting on the sofa, please add a small black cat that runs from the right side of the screen, jumps onto his lap, and then he starts to stroke its head while looking down.` | `Add a cat that jumps onto his lap, he begins to pet it. Keep everything else the same.` |
-| `Please remove the cell phone that the person is holding in their hand and fill in the background so it looks like they are just holding their hand empty.` | `Make the phone invisible. Keep everything else the same.` |
-| `In the video showing the silver car driving down the road, please replace the silver paint with a metallic blue shade while making sure…` | `Change the car color to metallic blue. Keep everything else the same.` |
-
-Заметь вторую пару: **«make it invisible» вместо «remove and inpaint»** — это собственная формулировка Google для удаления.
-
-`Keep everything else the same.` — самая ценная фраза во всём корпусе: к ней независимо сходятся все источники. Для нескольких правок сразу — нумерованный список плюс одно предложение о сохранении.
+Опиши одно изменение и сохрани важные свойства. Пример — `Change only the umbrella to deep blue. Keep the woman's face, the falling rain and the camera movement unchanged.`
 
 **Связь с LOCKED / EDITABLE навыка.** Общее правило раздела 5 SKILL.md разделяет зоны на `LOCKED` и `EDITABLE`. У Omni это выражается так:
 
@@ -49,42 +26,12 @@ Change the text on the sign to say "Omni Flash"
 - **Стиль** — anime, claymation, watercolour; `Remake this video in anime aesthetic. Keep everything else the same.`
 - **Субъекты** — `Change the ships to be made from white origami paper.` · `Change the astronaut to a sea anemone.` · `Change the small ships to stingrays.`
 
-## 3. Два маршрута редактирования
+## 3. Два источника
 
-**Маршрут 1 — с сохранением состояния, по видео, сгенерированному моделью. Работает во всех регионах.**
+1. Если клип создан Omni и взаимодействие сохранено, передай точный `previous_interaction_id` вместе с коротким текстом правки. Для сравнения вариантов делай ответвления от одной исходной версии.
+2. Для внешнего файла дождись готовности загруженного видео и передай его в `input` вместе с инструкцией. Для правки и загруженный, и сгенерированный исходник должен быть не длиннее 15 с. Если ролик длиннее, заранее определи границы конкретного фрагмента и план обратной склейки.
 
-```python
-res1 = client.interactions.create(model="gemini-omni-1.1-flash", input="A woman playing violin outdoors.")
-res2 = client.interactions.create(
-    model="gemini-omni-1.1-flash",
-    previous_interaction_id=res1.id,
-    input="Make the violin invisible."
-)
-```
-
-Google: *«Each turn in the conversation produces a new video. The model understands context from prior turns, letting you make incremental changes like adjusting lighting, and swapping backgrounds, without re-describing the entire scene.»*
-
-Требует, чтобы `store` остался по умолчанию — при `store=false` видео недоступно для правки через `previous_interaction_id`.
-
-**Маршрут 2 — своё видео через Files API.**
-
-```python
-video_file = client.files.upload(file="Video.mp4")
-while video_file.state == "PROCESSING":
-    time.sleep(10); video_file = client.files.get(name=video_file.name)
-
-interaction = client.interactions.create(
-    model="gemini-omni-1.1-flash",
-    input=[
-        {"type": "video", "uri": video_file.uri, "mime_type": "video/mp4"},
-        {"type": "text",  "text": "When the person touches the mirror, make the mirror ripple beautifully like liquid, and the person's arm turns into reflective mirror material"}
-    ],
-)
-```
-
-Загружаемое видео должно быть **≤ 10 секунд**. Google поставляет `prep_video.py` для обрезки и нормализации (максимум 1280×720 для ландшафта / 720×1280 для портрета, пропорциональное масштабирование, обрезка по таймкоду, опциональная смена fps).
-
-**Маршрут 2 заблокирован регионально** — см. ниже.
+В ЕЭЗ, Швейцарии и Великобритании правка и расширение загруженных видео недоступны. Это ограничение не распространяется на работу с видео самой модели по ID. Дополнительные изображения допустимы, отдельные видеореференсы в обоих режимах недоступны.
 
 ## 4. Правка, привязанная к событию
 
@@ -97,78 +44,29 @@ interaction = client.interactions.create(
 
 ## 5. Расширение
 
-> With Gemini Omni 1.1 Flash you can extend videos with prompts like, `"Extend this video"` or `"The scene continues"`. You can extend videos by 10s, up to a total length of 40s.
->
-> Omni creates an extension that keeps video, motion, characters and audio coherent by using the **last 10s of your original video as context. Some of the final frames in your input video will be edited** to make the transition seamless.
+Прибавляй от 3 до 10 целых секунд за ход, по умолчанию 10 с. Итого не более 30 с. В `response_format.duration` ставь длину добавляемого отрезка. Для клипа в 15 с рабочая последовательность — сначала 10 с до 25 с, затем 5 с до 30 с. Если уже есть 28 с, оставшиеся 2 с короче минимального шага. Вернись к предыдущей версии или собери финал при монтаже.
 
-Окно контекста в 10 секунд — это то, что добавила версия 1.1; предыдущая модель смотрела только на **последнюю секунду**.
+Учитываются последние 10 с исходного видео. Если нужная деталь видна только раньше, опиши её ещё раз или добавь изображение. На стыке возможны изменения последних кадров исходника, сохрани оригинал для сравнения.
 
-Минимальный вызов:
+Пример второго шага для сохранённого 25-секундного результата. Замени обозначение ID на фактическое значение.
 
-```python
-interaction = client.interactions.create(
-    model="gemini-omni-1.1-flash",
-    input=[
-        {"type": "video", "uri": video_file.uri, "mime_type": "video/mp4"},
-        {"type": "text",  "text": "Continue the scene."}
-    ],
-)
+```json
+{
+  "model": "gemini-omni-1.2-flash",
+  "previous_interaction_id": "ID_OF_APPROVED_25_SECOND_CLIP",
+  "input": "Continue the same shot. The paper boat drifts out of the frame at 3s. Soft rain continues. No dialogue or music.",
+  "response_format": {"type": "video", "duration": "5s"}
+}
 ```
 
-Многоходовый вариант: `previous_interaction_id=turn1.id` плюс `"Continue the shot: the car turns smoothly onto a scenic coastal bridge at twilight as distant lighthouses begin to glow."`
+## 6. Тайминг и камера
 
-Расширение с вводом нового персонажа — тег референса прямо внутри промпта расширения:
+`0s` относится к началу добавленного фрагмента. В примере лодка исчезнет примерно на 28-й секунде. Для непрерывного плана уточни начальную скорость, видимые признаки окружения и конечную точку. Для склейки явно назови смену кадра и героев, которых нужно сохранить. Нового героя вводи по изображению с текстовым описанием задачи без явного `task`.
 
-```python
-input=[
-    {"type": "video", "uri": video_file.uri,    "mime_type": "video/mp4"},
-    {"type": "image", "uri": character_img.uri, "mime_type": "image/png"},
-    {"type": "text",  "text": "Extend this video: have the character shown in <IMAGE_REF_0> enter the scene and wave."}
-],
-```
+## 7. Звук
 
-Более длинная версия, дополнительно фиксирующая камеру:
+В загруженном ролике с говорящим человеком нельзя продолжить разговор новой репликой при расширении. Допустимо продолжить движение без новой речи. Для продолжения речи на видео, которое создала сама модель, используй цепочку через `previous_interaction_id`. Редактирование голоса и отдельные аудиореференсы недоступны. См. [инструкцию по звуку](gemini-omni-flash-audio.md).
 
-```text
-[0-10s] The single continuous tracking shot continues unbroken from the exact same camera perspective behind the car. The silver sports car gently slows down as it approaches the shoulder of the road. Ahead on the roadside, the traveler shown in <IMAGE_REF_0> with her yellow backpack comes into view standing by the railing and waves cheerfully.
-```
+## 8. Проверка и бюджет
 
-## 6. Правила промптинга расширения
-
-- **Опиши звук**, особенно если он меняется: `The music continues into the chorus`
-- **Скажи, продолжается сцена или идёт склейка**: `Show the same characters in the next scene`
-- **Используй референсы** для точности или ввода новых персонажей: `The person shown in the reference image enters the scene` · `The dog in the reference video <VIDEO_REF_0> jumps onto the sofa`
-- **`0s` = начало продлённой части**, а не всего ролика. При расширении 10-секундного клипа `After 2s cut to a new scene with the same characters` сработает на 12-й секунде абсолютного времени.
-- Префикс, который использует сам Google: `Continue the video.`
-
-Собственные промпты расширения Google, дословно:
-
-```text
-Camera slowly pulls out, forgotten dusty catacombs, dramatic music score.
-Continue the video. Execute a cinematic optical dolly-zoom shot. The camera dollies forward while simultaneously zooming out, keeping the character's frozen shocked face locked at the exact same size. The long corridor of stone pillars in the background dramatically stretches and deepens with intense optical perspective distortion. Clean architecture, continuous unbroken shot.
-Continue the video. The camera executes a fast mechanical snap-zoom directly into the character's wide eyes. Stylized cinematic camera control.
-Continue the video. Time completely freezes into a static moment: the character, their windblown coat. The camera performs a smooth, high-speed 360-degree orbital rotation around the frozen character, showcasing dramatic 3D depth and parallax across the colonnade. Flawless continuity.
-```
-
-Каждый заканчивается формулой continuity. Копируй эту привычку.
-
-## 7. Ограничения расширения — все
-
-- **Длительность**: загружаемое видео для расширения ≤ 10 с (кроме многоходового режима по видео, сгенерированному моделью).
-- **Только в хвост**: дописывается в конец. Нельзя дописать в начало и нельзя вставить в середину.
-- **Диалог в загруженном видео**: **нельзя** расширить загруженное видео, где кто-то говорит, добавив новый диалог. Работает, если персонаж молчит либо промпт не добавляет реплик.
-- **Многоходовая речь**: генерация речи **поддерживается** при расширении ранее сгенерированного видео через `previous_interaction_id`.
-- **`task="extend"`**: только если промпт сам по себе не сработал. Накладывает жёсткие ограничения — **отключает мультимодальные референсы** и несовместим с `previous_interaction_id`. При его использовании опускай `aspect_ratio`, он наследуется от источника.
-- **Регион**: расширение и редактирование **загруженного** видео недоступно в **EEA, Швейцарии, Великобритании — и, по собственному скиллу Google, части штатов США**. Редактирование и расширение видео, **сгенерированного моделью**, работает везде.
-- **Flow вообще не умеет расширять клипы Omni** — «You can currently only extend Veo generated videos». Заявлено как «coming soon».
-
-## 8. Звук на правках
-
-Редактирование видео со звуком **сохраняет и адаптирует** этот звук. Чтобы пересоздать звук с нуля, аудиопоток нужно вырезать до загрузки — см. `gemini-omni-flash-audio.md`. Промптом это не достигается.
-
-## 9. Экономика итераций
-
-- **Правка дороже генерации.** Кредиты Flow: генерация 10 с = 30, **правка** = 40, потому что правка переобрабатывает каждый кадр против существующего клипа. **Несколько свежих дублей часто дешевле одного цикла «сгенерировал → правлю итеративно».** Уточнение: это сравнение генерации и **правки** — **расширение является свежей генерацией**, обусловленной последними 10 секундами, и биллится как генерация собственной длины, а не как правка.
-- Контекст многоходового режима неглубокий — примерно **3 правки** в Flow до потери контекста.
-- Черновики в **360p**, апскейл победителя.
-- Стоп-лосс: если 10–15 вариаций не дали результата, пересматривай замысел, а не подкручивай формулировки.
+Сравни исходное движение, ось съёмки, реквизит и звук в последнюю секунду до стыка и первую после него. Сверь итоговую длительность. Каждый ход может оплачиваться отдельно. Не умножай длину добавленного хвоста на тариф как гарантию полной цены, проверь расход по ответу сервиса.

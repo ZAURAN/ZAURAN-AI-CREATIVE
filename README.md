@@ -93,18 +93,26 @@
 Производственный оркестратор. Не «генератор промтов» — останавливается на промте только если попросили именно промт.
 
 **Изображения**
+- [Nano Banana 2.1 и 3](references/nano-banana-2.1.md) — серии по референсам, у версии 3 также маски, альфа и слои.
+- [GPT Image 2.6](references/gpt-image-2.6.md) — Sunburst, Flare, разметка правок, SVG и GIF.
+- [FLUX 3.1 Image и Klein](references/flux-3.1-image.md) и [FLUX 3 Image](references/flux-3-image.md) — композиция, маски и референсы по версии.
+- [Ideogram 4.6](references/ideogram-4.6.md) и [4.5](references/ideogram-4.5.md) — типографика и Precise Edit.
+- [MiniMax H3 Image и Image Highspeed](references/minimax-h3-image.md) — точные размеры и правки по нескольким исходникам.
+- [Magnific One](references/magnific-one.md) — арт-дирекция и Brand Kit.
 - **Nano Banana Pro** (Gemini 3 Pro Image) — 5-элементная структура промта + 70 community-рецептов (`nano-banana-pro/`).
 - **GPT Image** (gpt-image-2) — категории/шаблоны, порядок `сцена → субъект → детали → ограничения`, 523 кейса.
-- **Seedream 5.0 Pro/Lite** — порядок `субъект → локация → композиция → свет → стиль → ограничения`, правка `change only …` + preserve.
-- **Seedream 5.5** — цепочка правок до 100 раундов (одна правка за раунд, журнал, diff-проверка), нативные RGBA-ассеты с проверкой альфы, слои как функция хоста; ремесло промпта из 5.0.
+- [Seedream 5.0 Pro, Lite и Flash](references/seedream-5.md) — порядок `субъект → локация → композиция → свет → стиль → ограничения`, правка `change only …` + preserve.
+- [Seedream 5.5](references/seedream-5.5.md) — цепочка правок до 100 раундов (одна правка за раунд, журнал, diff-проверка), нативные RGBA-ассеты с проверкой альфы, BytePlus API, разделение на слои и OCR; ремесло промпта из 5.0.
 - **Библиотека YouMind** — 15 373 промта по 10+ категориям как «донор формы».
 
 **Видео**
-- **Seedance 2.5 / Higgsfield** — один production-ready промт по CINEDANCE V4 (оптика, блокинг, физика, свет) + Scene Engine + Acting Task + Blocking Map.
+- [Seedance 2.5 и Flash](references/seedance-2.5.md) — постановка и монтаж, разные лимиты референсов, 4K и Draft у базовой версии в ModelArk.
 - **Seedance 2.0** (Dreamina, Jimeng, CapCut, Doubao, Ark, BytePlus, fal) — вендоренный пакет `seedance-2.0/`: Director's Read, состояние секвенции, retake-протокол, анти-слоп, словари ru/zh/ja/ko/es.
-- **MiniMax H3** (Hailuo H3) — клип 4–15 с: таймлайн, lip sync, диегетика, ambience, музыка в официальных полях.
-- **Gemini Omni Flash** — клип 3–10 с со звуком, first/last frame, `<IMAGE_REF_N>`, разговорная правка, расширение до 40 с, continuity lock.
+- [MiniMax H3](references/minimax-h3.md) — Highspeed, Lite и другие варианты, звук и липсинк.
+- [FLUX 3.1 Video](references/flux-3.1-video.md) — 5–20 с, смешанные референсы или стартовый кадр.
+- [Gemini Omni 1.2 Flash](references/gemini-omni-flash.md) — генерация 3–15 с, интерполяция 3–10 с, правка исходника до 15 с и продление до 30 с суммарно.
 - **Kling 4.0** (и 4.0 Flash) — клип 3–30 с со звуком: Omni Reference до 15 материалов, до 10 ключевых кадров, `Edit @Video1`, creative recreation, CINEDANCE-структура длинного ролика.
+- [Kling 4.5 Preview](references/kling-4.5-preview.md) — проверка доступа и подготовка шота. Общедоступный API не подтверждён.
 
 **Как работает**
 1. Контекст из `references/knowledge-routing.md`, чата, вложений, файлов проекта.
@@ -138,8 +146,9 @@ references/
   cinematic-orchestration.md  # маршрутизация CINEDANCE / Tig-модулей
   cinedance-*.md              # оптика, блокинг, физика/свет
   tig-scene-engine.md · tig-acting-task.md · tig-blocking-map.md   # общие для обоих скиллов
-  nano-banana-pro.md · gpt-image-2*.md/json · seedream-5.md · seedream-5.5.md
-  seedance-2.5.md · seedance-2.0.md · minimax-h3.md · gemini-omni-flash*.md
+  nano-banana-*.md · gpt-image-2*.md/json · seedream-5*.md · magnific-one.md
+  ideogram-*.md · flux-*.md · kling-*.md
+  seedance-2.5.md · seedance-2.0.md · minimax-h3*.md · gemini-omni-flash*.md
   youmind-prompt-library.md · youmind-prompts/
 nano-banana-pro/              # 70 рецептов (vendored, MIT)
 seedance-2.0/                 # vendored seedance-2.0 v6.7.0 (MIT)

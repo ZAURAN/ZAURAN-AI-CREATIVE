@@ -1,4 +1,4 @@
-> [返回 README 首页](../README.md) | [完整画廊总览](./gallery.md) | [声明与公众号](./disclaimer.md)
+> [README](../README.md) · [Каталог шаблонов](gpt-image-2-style-library.md) · [Лицензия](gpt-image-2-LICENSE.txt)
 
 <a name="section-templates"></a>
 
@@ -297,6 +297,8 @@ Avoid generic word art, glossy 3D lettering, random icons, stock-photo realism, 
 
 避免：
 不要只给成品图，不要省略关键笔画，不要把步骤画成随机涂鸦，不要生成无关书法字帖。
+
+```
 
 **中文版：概念字体海报模板**
 

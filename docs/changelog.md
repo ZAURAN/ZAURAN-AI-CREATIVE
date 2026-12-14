@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — Model guides and version selection
+
+- Updated Omni to 1.2 and documented the 1.1 redirect, attachment roles, editing and extension limits.
+- Added GPT Image 2.6, Nano Banana 2.1 and 3, FLUX 3.1 Image and Video, Klein, Ideogram 4.6 and MiniMax H3 image and video variants.
+- Updated ModelArk guidance for Seedance 2.5 and Flash, Seedream 5.5 and 5.0 Flash. Clarified Magnific One Brand Kit support in MCP.
+- Separated Kling 4.5 early access from the public 4.0 workflow. Added routing and example validation.
+
 ## 2026-12-14 — Six-skill installation
 
 - Retired the combined video workflow and the After Effects brief module. Kept the independent voice workflow and research catalog.
