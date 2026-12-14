@@ -109,6 +109,7 @@
 - [Seedance 2.5 и Flash](references/seedance-2.5.md) — постановка и монтаж, разные лимиты референсов, 4K и Draft у базовой версии в ModelArk.
 - **Seedance 2.0** (Dreamina, Jimeng, CapCut, Doubao, Ark, BytePlus, fal) — вендоренный пакет `seedance-2.0/`: Director's Read, состояние секвенции, retake-протокол, анти-слоп, словари ru/zh/ja/ko/es.
 - [MiniMax H3](references/minimax-h3.md) — Highspeed, Lite и другие варианты, звук и липсинк.
+- [HappyWan и HappyWan Prime](references/happywan.md) — 2–45 с, опорные кадры, смешанные референсы, правка и продление. Включены пример «манга → аниме» и различия Alibaba, Higgsfield и Magnific.
 - [FLUX 3.1 Video](references/flux-3.1-video.md) — 5–20 с, смешанные референсы или стартовый кадр.
 - [Gemini Omni 1.2 Flash](references/gemini-omni-flash.md) — генерация 3–15 с, интерполяция 3–10 с, правка исходника до 15 с и продление до 30 с суммарно.
 - **Kling 4.0** (и 4.0 Flash) — клип 3–30 с со звуком: Omni Reference до 15 материалов, до 10 ключевых кадров, `Edit @Video1`, creative recreation, CINEDANCE-структура длинного ролика.
@@ -147,7 +148,7 @@ references/
   cinedance-*.md              # оптика, блокинг, физика/свет
   tig-scene-engine.md · tig-acting-task.md · tig-blocking-map.md   # общие для обоих скиллов
   nano-banana-*.md · gpt-image-2*.md/json · seedream-5*.md · magnific-one.md
-  ideogram-*.md · flux-*.md · kling-*.md
+  ideogram-*.md · flux-*.md · happywan.md · kling-*.md
   seedance-2.5.md · seedance-2.0.md · minimax-h3*.md · gemini-omni-flash*.md
   youmind-prompt-library.md · youmind-prompts/
 nano-banana-pro/              # 70 рецептов (vendored, MIT)

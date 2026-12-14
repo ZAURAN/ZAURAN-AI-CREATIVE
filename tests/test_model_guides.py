@@ -15,6 +15,7 @@ GUIDES = {
     "seedream-5": ("dola-seedream-5-0-flash-260915",),
     "flux-3.1-image": ("FLUX 3.1", "Klein"),
     "flux-3.1-video": ("FLUX 3.1",),
+    "happywan": ("happywan-prime", "happywan-prime-us", "happy-wan-prime", "Higgsfield", "Magnific"),
     "ideogram-4.6": ("Ideogram 4.6", "Precise Edit"),
     "minimax-h3": ("MiniMax-H3-Highspeed", "MiniMax-H3-Lite"),
     "minimax-h3-image": ("MiniMax-H3-Image-Highspeed",),
@@ -74,3 +75,48 @@ class ModelGuideTests(unittest.TestCase):
         self.assertIn("Kling 4.5 Preview (только по запросу)", intake)
         self.assertIn("gpt-image-2.6.md", read(REF / "gpt-image-2.md"))
         self.assertIn("flux-3.1-video.md", read(REF / "cinematic-orchestration.md"))
+
+    def test_happywan_routes(self):
+        for path in (ROOT / "SKILL.md", ROOT / "README.md", REF / "cinematic-orchestration.md"):
+            with self.subTest(path=path.name):
+                self.assertIn("happywan.md", read(path), path.name)
+        header = read(ROOT / "SKILL.md").split("---", 2)[1]
+        description = re.search(r"^description: (.+)$", header, re.M)
+        self.assertIsNotNone(description)
+        for alias in ("HappyWan", "Happy Wan", "HappyWan Prime", "Black Falcon"):
+            self.assertIn(alias, description[1])
+
+    def test_happywan_request_examples(self):
+        guide = REF / "happywan.md"
+        self.assertTrue(guide.is_file())
+        blocks = re.findall(r"```json\n(.*?)\n```", read(guide), re.S)
+        requests = [json.loads(block) for block in blocks]
+        modes = {r["parameters"]["reference_task_type"] for r in requests}
+        self.assertEqual(modes, {"auto", "reference", "edit", "extend"})
+        for request in requests:
+            with self.subTest(model=request["model"], parameters=request["parameters"]):
+                self.check_happywan_request(request)
+
+    def check_happywan_request(self, request):
+        self.assertIn(request["model"], {"happywan", "happywan-prime", "happywan-prime-us"})
+        opts = request["parameters"]
+        mode = opts["reference_task_type"]
+        self.assertIn(opts["resolution"], {"480P", "720P", "1080P"})
+        self.assertIn(opts["duration"], {-1, *range(2, 46)})
+        inputs = request["input"]
+        self.assertTrue(inputs.get("prompt") or inputs.get("media"))
+        types = {asset["type"] for asset in inputs.get("media", [])}
+        frames = {"first_frame", "last_frame"}
+        refs = {"reference_image", "reference_video", "reference_audio"}
+        self.assertTrue(types <= frames or types <= refs)
+        if types & frames:
+            self.assertEqual(mode, "auto")
+        if mode == "reference":
+            self.assertTrue(types & refs)
+        if mode in {"edit", "extend"}:
+            self.assertIn("reference_video", types)
+            self.assertEqual(opts["ratio"], "adaptive")
+        if mode == "edit":
+            self.assertEqual(opts["duration"], -1)
+        if mode == "extend":
+            self.assertEqual(types, {"reference_video"})

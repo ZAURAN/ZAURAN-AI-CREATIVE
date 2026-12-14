@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14 — HappyWan and HappyWan Prime
+
+- Added model selection, storyboard prompting, editing and extension guidance for Alibaba Model Studio, Higgsfield and Magnific. Added offline checks for routing and four API examples.
+
 ## 2026-12-14 — Model guides and version selection
 
 - Updated Omni to 1.2 and documented the 1.1 redirect, attachment roles, editing and extension limits.

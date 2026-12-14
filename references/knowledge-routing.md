@@ -70,6 +70,7 @@
 Для видео:
 
 - `references/cinematic-orchestration.md` — обязательный маршрутизатор для сюжетного, персонажного, multi-character или кинематографического видео; связывает Scene Engine, Acting Task, Blocking Map и CINEDANCE с инструкцией выбранной видеомодели.
+- `references/happywan.md` — Alibaba HappyWan и HappyWan Prime (Happy Wan, Black Falcon). Выбор между опорными кадрами и референсами, нумерация источников, сетка панелей или раскадровка, монтаж и продление, примеры API, различия Higgsfield и Magnific.
 - `references/flux-3.1-video.md` — FLUX 3.1 Video, текст, начальный кадр или смешанные материалы, монтаж и звук.
 - `references/kling-4.5-preview.md` — Kling 4.5 Preview. Сначала проверь доступ. Чужие демонстрации не задают допустимые параметры API.
 - `references/seedance-2.5.md` — Seedance 2.5 и Flash, различия лимитов, разрешений, Draft, reference map, монтаж и продолжение.

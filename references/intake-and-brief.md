@@ -49,6 +49,7 @@ Magnific One — конкретная модель, а Magnific/Freepik — та
 | Seedance 2.0 | линия 2.0 на Dreamina, Jimeng, CapCut, Doubao, Ark, BytePlus, fal, router-площадках | `references/seedance-2.0.md` → `seedance-2.0/ROOT.md` |
 | MiniMax H3 / Highspeed / Lite и другие варианты | аудиовизуальная сцена, заданные начальный и конечный кадры или мультимодальные референсы | `references/minimax-h3.md` |
 | Gemini Omni 1.2 Flash | генерация 3–15 с, интерполяция 3–10 с, правка, расширение до 30 с суммарно | `references/gemini-omni-flash.md` |
+| HappyWan / HappyWan Prime (Happy Wan, Black Falcon) | 2–45 с, видео по тексту, первому и/или последнему кадру, раскадровке и смешанным референсам. Правка и продление зависят от площадки | `references/happywan.md` |
 | FLUX 3.1 Video | 5–20 с, начальный кадр или смешанные референсы, звук | `references/flux-3.1-video.md` |
 | Kling 4.5 Preview (только по запросу) | проверка доступа и раскадровка, публичные параметры не подтверждены | `references/kling-4.5-preview.md` |
 | Kling 4.0 / 4.0 Flash | 3–30 секунд многошотового сюжета со звуком, Omni Reference до 15 материалов, до 10 ключевых кадров, правка готового видео и перенос чужого ролика на свой контент | `references/kling-4.0.md` |
