@@ -1,9 +1,11 @@
 ---
 name: zauran-ai-creative
-description: "AI creative production: ideas, briefs, cinematic direction, scripts to storyboards, model-specific prompts, generation, QA and delivery. Images: GPT Image 2.6 Sunburst/Flare, GPT Image 2, Nano Banana Pro/2.1/3, Magnific One, Ideogram 4.6/4.5 Precise Edit, FLUX 3.1 Image, FLUX 3 Image Klein, Seedream 5.5/5.0 Flash, MiniMax H3 Image. Video: Alibaba HappyWan / Happy Wan / HappyWan Prime (Black Falcon), Seedance 2.5 and Flash, Seedance 2.0, MiniMax H3/Hailuo Highspeed and Lite, Gemini Omni 1.2 Flash, FLUX 3.1 Video, Kling 4.0 and Flash, Kling 4.5 Preview access checks. Use for zauran_ai_creative, ads, typography, visual references, character/room/product cards, continuity, camera, acting, blocking, audio, transitions, edits, retakes, AI video troubleshooting and prompt libraries."
+description: "AI creative production: ideas, briefs, cinematic direction, scripts to storyboards, Manga Director (манга, раскадровка под аниме, manga to anime with synchronized strips), model-specific prompts, generation, QA and delivery. Images: GPT Image 2.6 Sunburst/Flare, GPT Image 2, Nano Banana Pro/2.1/3, Magnific One, Ideogram 4.6/4.5 Precise Edit, FLUX 3.1 Image, FLUX 3 Image Klein, Seedream 5.5/5.0 Flash, MiniMax H3 Image. Video: Alibaba HappyWan / Happy Wan / HappyWan Prime (Black Falcon), Seedance 2.5 and Flash, Seedance 2.0, MiniMax H3/Hailuo Highspeed and Lite, Gemini Omni 1.2 Flash, FLUX 3.1 Video, Kling 4.0 and Flash, Kling 4.5 Preview access checks. Use for zauran_ai_creative, ads, typography, visual references, character/room/product cards, continuity, camera, acting, blocking, audio, transitions, edits, retakes, AI video troubleshooting and prompt libraries."
 ---
 
 # zauran_ai_creative
+
+По названию **Manga Director**, просьбе оживить мангу или показать раскадровку под аниме открой [Manga Director](references/manga-director.md). Сначала определи заказанный этап. Для плана без генерации достаточно карточек панелей и времени смены полос.
 
 Запрос плана или ТЗ не заказывает рендер. Сохраняй выбранную версию SCRIPT, канон и ограничения на выбор модели и среды.
 
@@ -167,6 +169,7 @@ Use a completely pure white background (#FFFFFF) across all zones and gaps, with
 
 Выбери один или несколько режимов:
 
+- **Manga Director** — `references/manga-director.md`, `references/manga-ink.md` и при монтаже `references/manga-timeline.md`. Один горизонтальный ряд из двух или трёх чёрно-белых панелей. После раскадровки предложи HappyWan по листу и Kling 4.5 Preview по чистым кадрам, если продолжение уместно. Выбранную модель сохрани. Предложение не запускает генерацию.
 - **Идея → концепция:** инсайт, аудитория, визуальная идея, драматургия, VO, шот-лист.
 - **Персонаж и одежда:** придумать героя, каст, образ или гардероб — по `zauran-character-forge/SKILL.md`; готовый паспорт и WARDROBE LOCK возвращаются сюда: §A и WARDROBE LOCK выбранной сцены/наряда — для единой карты персонажа. Прямой запрос «придумай героя / образ» — сразу подключай character-forge по разделу «Маршрут создания персонажа: character-forge → ai-creative»; готовые модельные промпты затем составляй здесь. Если персонаж или образ появляется попутно — в сценарии, в брифе рекламы, в карточке `CHAR_…`, в промпте — и его внешность или одежда не заданы, расплывчаты или похожи на штамп, предложи в чате одной строкой: «Могу прогнать героя через character-forge: 8 идей, 3 концепта, образы одежды и WARDROBE LOCK. Применить?» Для каста предложи сразу всех. Одно предложение на персонажа или каст; после отказа не повторяй. Утверждённую внешность и факты клиентского сценария не переделывай — предлагай только для открытых признаков.
 - **Комната/локация → раскадровка:** единая геометрия помещения, hero view, дополнительные ракурсы, материалы и реквизит.
@@ -188,7 +191,7 @@ Use a completely pure white background (#FFFFFF) across all zones and gaps, with
 
 Сверь версию, тип результата и среду по `references/intake-and-brief.md`. Из `references/knowledge-routing.md` выбери и полностью прочитай инструкцию конкретной версии до составления промпта. При смене модели сохрани содержание, заново собери поля и роли материалов. Примеры прямого API не гарантируют наличие таких полей в плагине.
 
-Для фото и раскадровок прочитай `references/photo-and-storyboard.md`. Для рекламной раскадровки и перехода к видео добавь `references/storyboard-to-video.md`. Для видео прочитай `references/video-and-continuity.md`, а при сюжетной постановке сначала `references/cinematic-orchestration.md` и выбранные там модули.
+Для фото и раскадровок вне Manga Director прочитай `references/photo-and-storyboard.md`. Для рекламной раскадровки и перехода к видео вне Manga Director добавь `references/storyboard-to-video.md`. Для видео прочитай `references/video-and-continuity.md`, а при сюжетной постановке сначала `references/cinematic-orchestration.md` и выбранные там модули.
 
 Для следующих моделей изображений выбери инструкцию по точной версии и прочитай её перед составлением промпта.
 
@@ -251,7 +254,7 @@ Use a completely pure white background (#FFFFFF) across all zones and gaps, with
 - Для линии Seedance 2.0 собирай промт по вендоренному пакету: маршрут `references/seedance-2.0.md`, вход `seedance-2.0/ROOT.md`, дальше нужные `seedance-2.0/skills/<имя>/GUIDE.md` и `seedance-2.0/references/*.md`. Параметры, лимиты и площадки для 2.0 берет пакет; для любой другой модели их берет ее платформенный файл навыка.
 - Моделе-независимые методы пакета применяй на любой модели (список и границы — раздел 4 файла `references/seedance-2.0.md`): Director's Read перед сюжетным промтом, разрешение авторитета референсов по измерениям (один владелец на измерение), retake protocol в итерациях, состояние проекта секвенции рядом с `PROMPT_vN.md`, правило ненаблюдённого (не утверждай, что видел или слышал материал, который не открывал), антислоп-чистка без удаления пользовательских негативов, failure atlas в диагностике.
 - Не загружай все кинематографические модули автоматически: читай только условно нужные файлы, перечисленные в `cinematic-orchestration.md`.
-- Если storyboard пойдет в видеогенератор, подготовь отдельно `review board` и `clean generation pack`. Не полагайся на negative prompt, чтобы удалить стрелки, подписи, рамки или другие пиксели, уже присутствующие в визуальном референсе.
+- Если storyboard пойдет в видеогенератор, подготовь отдельно `review board` и `clean generation pack`. В Manga Director разрешена отдельная полоса без служебных пометок для передачи последовательности в поддерживаемом режиме HappyWan. Полосу не используй как начальный кадр полноэкранного аниме. Не полагайся на negative prompt, чтобы удалить стрелки, подписи, рамки или другие пиксели, уже присутствующие в визуальном референсе.
 - Если запросили генерацию, используй доступный инструмент генерации/редактирования, проверь результат и сохрани файл в согласованную папку. В быстром режиме точечной правки пропусти визуальную проверку и только сохрани выданный генератором файл.
 - Если запросили несколько вариантов, делай действительно разные композиции или seed-варианты, а не легкие перерендеры одного кадра.
 - Если запросили 4K, различай визуальную детализацию и фактическое разрешение. Выставляй реальный параметр инструмента или делай upscale; не обещай 4K только словом в промте.

@@ -92,6 +92,16 @@
 
 Производственный оркестратор. Не «генератор промтов» — останавливается на промте только если попросили именно промт.
 
+### Manga Director
+
+[Встроенный режим](references/manga-director.md) раскладывает сцену на [чёрно-белые полосы манги](references/manga-ink.md) и связывает позы с планами цветного аниме. Внизу одновременно видны две или три панели с диагональными границами. Полоса меняется целиком по событию. [Пример монтажной карты](references/manga-timeline.md) содержит 12 полос и 35 панелей.
+
+> $zauran-ai-creative Manga Director — разбери мой сценарий на полосы манги. Сверху будет цветное аниме, снизу синхронная раскадровка. Пока только план, без генерации.
+
+После раскадровки можно выбрать HappyWan для постановки по листу или Kling 4.5 Preview для анимации по чистым кадрам. Для сравнения сохраняется отдельная версия 1920×2040 с аниме 1920×1080 и мангой 1920×960. Режим входит в основную установку. Проверка геометрии и тайминга работает на Python 3.10+ без загрузки медиа. Для сборки из готовых рисунков нужны Python 3.11+ и Pillow 13 или новее, для проверки и монтажа видео — ffprobe и FFmpeg.
+
+### Модели
+
 **Изображения**
 - [Nano Banana 2.1 и 3](references/nano-banana-2.1.md) — серии по референсам, у версии 3 также маски, альфа и слои.
 - [GPT Image 2.6](references/gpt-image-2.6.md) — Sunburst, Flare, разметка правок, SVG и GIF.
@@ -113,7 +123,7 @@
 - [FLUX 3.1 Video](references/flux-3.1-video.md) — 5–20 с, смешанные референсы или стартовый кадр.
 - [Gemini Omni 1.2 Flash](references/gemini-omni-flash.md) — генерация 3–15 с, интерполяция 3–10 с, правка исходника до 15 с и продление до 30 с суммарно.
 - **Kling 4.0** (и 4.0 Flash) — клип 3–30 с со звуком: Omni Reference до 15 материалов, до 10 ключевых кадров, `Edit @Video1`, creative recreation, CINEDANCE-структура длинного ролика.
-- [Kling 4.5 Preview](references/kling-4.5-preview.md) — проверка доступа и подготовка шота. Общедоступный API не подтверждён.
+- [Kling 4.5 Preview](references/kling-4.5-preview.md) — проверка доступа, параметры бета-версии в Magnific и работа по чистым ключевым кадрам.
 
 **Как работает**
 1. Контекст из `references/knowledge-routing.md`, чата, вложений, файлов проекта.
@@ -141,6 +151,7 @@ agents/openai.yaml
 references/
   knowledge-routing.md        # что читать под какой тип задачи
   intake-and-brief.md         # бриф, гейт модели и среды
+  manga-director.md · manga-ink.md · manga-timeline.md  # панели, рисунок и синхронизация
   script-to-assets.md         # общий переход от сценария к карточкам и выбранным промптам
   story-production-contract.md # сохранение требований, режимы выдачи и сквозная сверка
   photo-and-storyboard.md · video-and-continuity.md · storyboard-to-video.md · qa-and-delivery.md
@@ -186,6 +197,10 @@ node scripts/search-nbp-recipes.mjs --query "product photography" --limit 3
 node scripts/search-gpt-image-cases.mjs --id 17
 node scripts/search-youmind-prompts.mjs --query "neon poster" --category poster-flyer
 node scripts/update-youmind-prompts.mjs
+
+# Manga Director, только проверка без создания медиа
+python scripts/manga_strip.py REVEAL
+python scripts/manga_timeline.py references/manga-timeline.md
 
 # zauran-character-forge
 node zauran-character-forge/scripts/draw-character-seeds.mjs --stage concept --count 8

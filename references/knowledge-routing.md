@@ -12,6 +12,8 @@
 
 - `references/intake-and-brief.md`
 
+Для «Manga Director», «манга под аниме», «раскадровка снизу» и анимации манги сначала открой [Manga Director](manga-director.md). Для рисунка используй [панели и тушь](manga-ink.md), для синхронизации — [карту времени](manga-timeline.md). После раскадровки предложи [HappyWan](happywan.md) и [Kling 4.5 Preview](kling-4.5-preview.md) по правилам режима. Обычная реклама или одиночная иллюстрация сами по себе этот маршрут не включают.
+
 Для генерации или редактирования фото:
 
 - `references/photo-and-storyboard.md`

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14 — Manga Director
+
+- Added an embedded [Manga Director](../references/manga-director.md) mode with four panel layouts, ink and screentone guidance, and a frame-based storyboard map.
+- Added separate HappyWan storyboard and Kling 4.5 Preview keyframe workflows, including the Magnific beta input limits.
+- Added offline checks for geometry and timing, optional local assembly from existing artwork and video, and tests with mocked media exports.
+
 ## 2026-12-14 — HappyWan and HappyWan Prime
 
 - Added model selection, storyboard prompting, editing and extension guidance for Alibaba Model Studio, Higgsfield and Magnific. Added offline checks for routing and four API examples.
