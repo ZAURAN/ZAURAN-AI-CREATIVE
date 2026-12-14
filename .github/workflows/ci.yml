@@ -20,10 +20,9 @@ jobs:
         run: python scripts/check_skills.py
       - name: Node tests
         run: node --test tests/*.test.mjs zauran-story-engine/tests/*.test.mjs zauran-character-forge/tests/*.test.mjs
-      - name: Canonical skill and public library tests
+      - name: Skill package tests
         run: |
           python -m unittest discover -s tests -p "test_*.py"
-          python -m unittest discover -s skills/zauran-video-studio/scripts/tests -p "test_*.py"
       - name: Python tests
         run: |
           pip install markdown

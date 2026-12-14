@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 — Six-skill installation
+
+- Retired the combined video workflow and the After Effects brief module. Kept the independent voice workflow and research catalog.
+- Updated both installers and added checks for skill links, test directories and package contents.
+
 ## 2026-11-12 — Seedance 2.5 November documentation
 
 - Updated `references/seedance-2.5.md` from the BytePlus ModelArk `Dreamina Seedance 2.5 prompt guide` (2026-11-07) and `Dreamina Seedance 2.5 tutorial` (2026-11-12).
@@ -26,9 +31,9 @@
 
 ## 2026-09-30 — Unified video workflows and public source library
 
-- Added complete owned `skills/zauran-video-studio`, `skills/zauran-voice-director` and `skills/zauran-ae-brief-director`; the studio loads voice/AE full workflows from a small owned snapshot and routes staging, generation, editing, motion, audio and alpha QA without replacing source protocols.
+- Added the standalone `skills/zauran-voice-director` workflow.
 - Published authored AI-video research, integration/background-removal recipes, a searchable 1038-record metadata catalog, 17 commit/SHA-pinned source archives and all 167 HyperFrames LFS identities across 170 paths. Full upstream source is recovered on demand; unlicensed local provider bytes and Skillry texts/bundles are not redistributed. Full original personal archives remain unchanged outside Git.
-- Preserved voice/AE resources with portable repository/installed-path adapters. Removed private conversation provenance from the public AE export; 18 unavailable atlas frames now say so and retain source links and analyses.
+- Preserved voice resources with portable repository and installed paths.
 - Normalized displayed ZAURAN titles to lowercase snake_case, preserved technical skill IDs, extended validation to canonical `skills/` plus legacy folders, and added public library/CLI tests to CI.
 
 ## 2026-09-29 — Cross-skill routing gaps

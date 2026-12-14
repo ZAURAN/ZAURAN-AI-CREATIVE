@@ -1,6 +1,6 @@
 # ZAURAN AI CREATIVE
 
-Набор скиллов для Claude Code (и совместимых агентов с поддержкой `SKILL.md`), который ведёт AI-видео и AI-картинку от идеи до готового файла. Восемь скиллов в одном репо, общие модули драматургии, одна цепочка передачи. Новые навыки размещаются в `skills/`; пять прежних путей сохранены.
+Набор скиллов для Claude Code (и совместимых агентов с поддержкой `SKILL.md`), который ведёт AI-видео и AI-картинку от идеи до готового файла. Шесть скиллов в одном репо, общие модули драматургии, одна цепочка передачи. Новые навыки размещаются в `skills/`; пять прежних путей сохранены.
 
 ```text
 ТЗ → история и сценарий → план персонажей, локаций и предметов → выбранные промпты → генерация → QA
@@ -14,13 +14,11 @@
 | **zauran-context-guard** | [`zauran-context-guard/`](zauran-context-guard/SKILL.md) | Следит за перегрузкой длинного чата (много фото/PDF, итерации промптов, повторные правки) → на безопасной точке сохраняет `CONTEXT_CHECKPOINT.md` → предлагает `/compact` или новый чат с готовым промптом продолжения. | Не меняет содержание; работает внутри трёх скиллов выше. |
 | **zauran-character-forge** | [`zauran-character-forge/`](zauran-character-forge/SKILL.md) | Придумывает уникальных персонажей и одежду: случайные зацепки против штампов нейросети → 8 питчей → три разных концепта → ядро (рана, ложь, цель) → силуэт и палитра → костюм как биография → проверка на штампы. | Отдаёт паспорт героя, WARDROBE LOCK и теги; картинки делает zauran-ai-creative. |
 | **zauran-ai-creative** | корень репо ([`SKILL.md`](SKILL.md)) | Готовый сценарий или бриф → план карточек и выбор элементов → гейт модели/среды перед промптами → креативное направление → раскадровка → промт под конкретную модель → генерация → проверка результата → выдача → запись выводов. | На готовом файле, проверенном по brief lock. |
-| **zauran-video-studio** | [`skills/zauran-video-studio/`](skills/zauran-video-studio/SKILL.md) | Единый вход: сценарий, персонажи, референс, генерации, монтаж, motion, звук, captions и cutouts; выбирает нужный полный workflow. | Собственные инструкции включены; чужие полные snapshots получаются по закреплённым commit/SHA. Метаданные и paid bundle различаются. |
 | **zauran-voice-director** | [`skills/zauran-voice-director/`](skills/zauran-voice-director/SKILL.md) | Актёрская речь, кастинг, произношение, точный текст, TTS-разметка, тайминг, дубли и аудио QA. | Подготовка озвучки; синтез выполняется только в заказанном объёме и доступной среде. |
-| **zauran-ae-brief-director** | [`skills/zauran-ae-brief-director/`](skills/zauran-ae-brief-director/SKILL.md) | Режиссёрские ТЗ и раскадровки для логотипов, Reels, motion-графики и SaaS/UI под After Effects. | Готовое самодостаточное ТЗ; не выдаёт план за выполненный рендер. |
 
-Названия в интерфейсе — строчные с нижним подчёркиванием (`zauran_video_studio`); технические ID и вызовы сохраняют дефисы (`$zauran-video-studio`). Полная [база исследования и схема интеграции](docs/research/ai-video-motion/README.md) включают каталог 1038 записей и registry 17 upstream репозиториев. Чужие ZIP, закрытые provider-пакеты и медиа не перепубликуются: общий навык получает разрешённые полные исходники в игнорируемый cache с проверкой хешей либо подключает принадлежащий пользователю offline payload.
+Для вызова используйте техническое имя с дефисами, например `$zauran-voice-director`.
 
-Для установки новых навыков копируйте или подключайте по ссылке папки `skills/zauran-video-studio`, `skills/zauran-voice-director` и `skills/zauran-ae-brief-director` в свой каталог навыков. Сохраняйте содержимое каждой папки полностью. Python 3.11+ нужен для library helper; движки, модели, API и их зависимости устанавливаются отдельно под выбранный workflow.
+В [архиве исследований по видео](docs/research/ai-video-motion/README.md) доступны каталог и ссылки на исходные материалы. Для работы шести навыков архив не требуется.
 
 Для производственного пакета или явного запроса PDF один человекочитаемый `READOUT_<проект>_vN.pdf` собирается общим скриптом (`zauran-story-engine/scripts/build-readout.py`). Короткие ответы и локальная разбивка без изменения промпта не требуют PDF. Каждый новый или исправленный промпт сохраняется в проекте как `PROMPT_vN.md` + `PROMPT_vN.pdf` с полным текстом, реестром требований и накопительной историей правок; STATE указывает текущую версию. Прямое «без PDF» или «только в чате» имеет приоритет.
 
@@ -198,22 +196,22 @@ python zauran-story-engine/scripts/build-readout.py --help
 Отправьте коллеге [ссылку на репозиторий](https://github.com/ZAURAN/ZAURAN-AI-CREATIVE). Он может передать своему агенту этот запрос:
 
 ```text
-Установи пять связанных скиллов из https://github.com/ZAURAN/ZAURAN-AI-CREATIVE:
-zauran-ai-creative (корень), zauran-story-engine, zauran-scene-director, zauran-context-guard и zauran-character-forge.
+Установи шесть связанных скиллов из https://github.com/ZAURAN/ZAURAN-AI-CREATIVE:
+zauran-ai-creative (корень), zauran-story-engine, zauran-scene-director, zauran-context-guard, zauran-character-forge и zauran-voice-director.
 Прочитай раздел установки README. Определи каталог скиллов моего клиента,
-сохрани структуру репозитория и подключи четыре вложенные папки как отдельные скиллы.
+сохрани структуру репозитория и подключи пять вложенных папок как отдельные скиллы.
 Не перезаписывай существующие установки и настройки без проверки.
-Проверь все пять SKILL.md и объясни, как их вызвать.
+Проверь все шесть SKILL.md и объясни, как их вызвать.
 Blender, MCP и платные сервисы пока не устанавливай и не запускай.
 ```
 
 ### Инструкция агенту-установщику
 
 1. Определи клиент и его фактический каталог скиллов. Для Codex в этой схеме используется `$CODEX_HOME/skills`, при незаданном CODEX_HOME — `~/.codex/skills`; для Claude Code — `~/.claude/skills`. Учитывай явный путь пользователя.
-2. Проверь пять целевых имён до записи. При существующей установке проверь remote, локальные изменения и цель ссылок. Не удаляй папки и не клонируй поверх них. Обновление существующей установки — отдельный режим ниже.
+2. Проверь шесть целевых имён до записи. При существующей установке проверь remote, локальные изменения и цель ссылок. Не удаляй папки и не клонируй поверх них. Обновление существующей установки — отдельный режим ниже.
 3. Склонируй весь репозиторий в `<skills>/zauran-ai-creative`. Не скачивай только SKILL.md: нужны references, scripts и вложенные модули.
-4. Подключи `<skills>/zauran-story-engine` к `<skills>/zauran-ai-creative/zauran-story-engine`, `<skills>/zauran-scene-director` — к `<skills>/zauran-ai-creative/zauran-scene-director`, `<skills>/zauran-context-guard` — к `<skills>/zauran-ai-creative/zauran-context-guard`, а `<skills>/zauran-character-forge` — к `<skills>/zauran-ai-creative/zauran-character-forge`. Windows: directory junction; macOS/Linux: symbolic link. Ссылки сохраняют общие относительные зависимости и единую обновляемую копию.
-5. Проверь, что по всем пяти путям читается SKILL.md и его frontmatter name совпадает с именем скилла. Проверь общие references в корне клона и ресурсы вложенных скиллов. При переходах через `../` разрешай фактическую цель junction/symlink.
+4. Подключи `<skills>/zauran-story-engine` к `<skills>/zauran-ai-creative/zauran-story-engine`, `<skills>/zauran-scene-director` — к `<skills>/zauran-ai-creative/zauran-scene-director`, `<skills>/zauran-context-guard` — к `<skills>/zauran-ai-creative/zauran-context-guard`, `<skills>/zauran-character-forge` — к `<skills>/zauran-ai-creative/zauran-character-forge`, а `<skills>/zauran-voice-director` — к `<skills>/zauran-ai-creative/skills/zauran-voice-director`. Windows: directory junction; macOS/Linux: symbolic link. Ссылки сохраняют общие относительные зависимости и единую обновляемую копию.
+5. Проверь, что по всем шести путям читается SKILL.md и его frontmatter name совпадает с именем скилла. Проверь общие references в корне клона и ресурсы вложенных скиллов. При переходах через `../` разрешай фактическую цель junction/symlink.
 6. Предложи проверить доступность скиллов в следующем ходе клиента; если список не обновился — перезапустить клиент. Не объявляй обнаружение клиентом проверенным только по наличию папок.
 
 Получившаяся структура:
@@ -227,10 +225,12 @@ Blender, MCP и платные сервисы пока не устанавлив
     zauran-scene-director/SKILL.md
     zauran-context-guard/SKILL.md
     zauran-character-forge/SKILL.md
+    skills/zauran-voice-director/SKILL.md
   zauran-story-engine/                # ссылка на вложенную папку
   zauran-scene-director/              # ссылка на вложенную папку
   zauran-context-guard/               # ссылка на вложенную папку
   zauran-character-forge/             # ссылка на вложенную папку
+  zauran-voice-director/              # ссылка на skills/zauran-voice-director
 ```
 
 ### Windows / PowerShell — новая установка
@@ -244,7 +244,7 @@ $skillsRoot = if ($env:CODEX_HOME) {
 } else {
     Join-Path $env:USERPROFILE '.codex/skills'
 }
-$skillNames = @('zauran-ai-creative', 'zauran-story-engine', 'zauran-scene-director', 'zauran-context-guard', 'zauran-character-forge')
+$skillNames = @('zauran-ai-creative', 'zauran-story-engine', 'zauran-scene-director', 'zauran-context-guard', 'zauran-character-forge', 'zauran-voice-director')
 foreach ($name in $skillNames) {
     $target = Join-Path $skillsRoot $name
     if (Get-Item -LiteralPath $target -Force -ErrorAction SilentlyContinue) {
@@ -258,6 +258,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Git clone завершился с ошибко
 foreach ($name in @('zauran-story-engine', 'zauran-scene-director', 'zauran-context-guard', 'zauran-character-forge')) {
     New-Item -ItemType Junction -Path (Join-Path $skillsRoot $name) -Target (Join-Path $repoRoot $name) | Out-Null
 }
+New-Item -ItemType Junction -Path (Join-Path $skillsRoot 'zauran-voice-director') -Target (Join-Path $repoRoot 'skills/zauran-voice-director') | Out-Null
 foreach ($name in $skillNames) {
     $entry = Join-Path (Join-Path $skillsRoot $name) 'SKILL.md'
     if (-not (Test-Path -LiteralPath $entry -PathType Leaf)) { throw "Нет файла: $entry" }
@@ -273,7 +274,7 @@ foreach ($name in $skillNames) {
 (
 set -eu
 skills_root="${CODEX_HOME:-$HOME/.codex}/skills"
-for name in zauran-ai-creative zauran-story-engine zauran-scene-director zauran-context-guard zauran-character-forge; do
+for name in zauran-ai-creative zauran-story-engine zauran-scene-director zauran-context-guard zauran-character-forge zauran-voice-director; do
     if [ -e "$skills_root/$name" ] || [ -L "$skills_root/$name" ]; then
         echo "Уже существует: $skills_root/$name. Проверь текущую установку." >&2
         exit 1
@@ -285,13 +286,15 @@ for name in zauran-story-engine zauran-scene-director zauran-context-guard zaura
     ln -s "$skills_root/zauran-ai-creative/$name" "$skills_root/$name"
     test -f "$skills_root/$name/SKILL.md"
 done
+ln -s "$skills_root/zauran-ai-creative/skills/zauran-voice-director" "$skills_root/zauran-voice-director"
+test -f "$skills_root/zauran-voice-director/SKILL.md"
 test -f "$skills_root/zauran-ai-creative/SKILL.md"
 )
 ```
 
 ### Обновление
 
-В папке клона сначала проверь `git remote -v` и `git status --short`. Если это нужный репозиторий и нет локальных изменений, выполни `git pull --ff-only`. При изменениях или расхождении истории сохрани их и разберись с конфликтом; не применяй reset/clean автоматически. Ссылки обновятся вместе с клоном. В старой установке добавь только недостающие ссылки `zauran-scene-director`, `zauran-context-guard` и `zauran-character-forge`, проверив их пути.
+В папке клона сначала проверь `git remote -v` и `git status --short`. Если это нужный репозиторий и нет локальных изменений, выполни `git pull --ff-only`. При изменениях или расхождении истории сохрани их и разберись с конфликтом; не применяй reset/clean автоматически. Сверь ссылки со структурой выше. Добавь недостающие ссылки и проверь все шесть файлов `SKILL.md`. Устаревшие ссылки на отсутствующие папки этого клона можно отсоединить после проверки их целей. Сами папки и пользовательские файлы сохраняй.
 
 ### Как пользоваться
 
